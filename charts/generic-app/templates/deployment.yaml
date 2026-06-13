@@ -15,6 +15,7 @@ spec:
   {{- if .Values.updateStrategy }}
   strategy: {{- toYaml .Values.updateStrategy | nindent 4 }}
   {{- end }}
+  minReadySeconds: {{ .Values.minReadySeconds }}
   selector:
     matchLabels: {{- include "generic-app.selectorLabels" . | nindent 6 }}
   template:
@@ -96,7 +97,8 @@ spec:
             {{- end }}
           {{- end }}
           ports:
-            {{- range $name, $port := .Values.service.ports }}
+            {{- $ports := .Values.containerPorts | default .Values.service.ports }}
+            {{- range $name, $port := $ports }}
             - name: {{ $name }}
               containerPort: {{ $port }}
               protocol: TCP
